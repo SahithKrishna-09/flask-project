@@ -1,8 +1,8 @@
 
-from flask import Flask, jsonify, render_template, request, redirect, url_for
+
+from flask import Flask, render_template, request, redirect, url_for
 from pymongo import MongoClient
 from dotenv import load_dotenv
-import json
 import os
 
 app = Flask(__name__)
@@ -19,42 +19,37 @@ client = MongoClient(
 )
 
 db = client["student_database"]
-collection = db["students"]
+todo_collection = db["todo_items"]
 
 
-# Display frontend form
+# Display To-Do form
 @app.route('/')
 def home():
     return render_template('index.html')
 
 
-# TASK 2: Submit form data
-@app.route('/submit', methods=['POST'])
-def submit():
+# Submit To-Do item
+@app.route('/submittodoitem', methods=['POST'])
+def submit_todo_item():
 
     try:
-        name = request.form.get('name', '').strip()
-        email = request.form.get('email', '').strip()
-        course = request.form.get('course', '').strip()
+        item_name = request.form.get('itemName', '').strip()
+        item_description = request.form.get('itemDescription', '').strip()
 
-        if not name or not email or not course:
-            raise ValueError("All fields are required.")
+        if not item_name or not item_description:
+            raise ValueError("Both fields are required.")
 
-        student_data = {
-            "name": name,
-            "email": email,
-            "course": course
+        todo_data = {
+            "itemName": item_name,
+            "itemDescription": item_description
         }
 
         # Insert data into MongoDB
-        collection.insert_one(student_data)
+        todo_collection.insert_one(todo_data)
 
-        # Redirect after successful insertion
         return redirect(url_for('success'))
 
     except Exception as e:
-
-        # Display error on the same page
         return render_template(
             'index.html',
             error=str(e)
